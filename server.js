@@ -231,7 +231,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, {
         ok: true,
         service: "jogo-oficial-do-claudio-lagosta",
-        freeSecondsTotal: FREE_SECONDS + (rec&&rec.bonusSeconds||0), bonusUsed: !!(rec&&rec.bonusUsed),
+        freeSecondsTotal: FREE_SECONDS,
         adminCodeConfigured: !!ADMIN_CODE,
         uptimeSeconds: Math.floor(process.uptime()),
       });
