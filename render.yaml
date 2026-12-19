@@ -1,0 +1,34 @@
+# Blueprint do Render — https://render.com/docs/blueprint-spec
+# Uso: no Render, New > Blueprint, apontando para o repositório com esta pasta.
+# IMPORTANTE: sem disco persistente, data/paywall.json some a cada deploy/
+# restart e todo IP ganha 5 minutos novos. O disco abaixo (plano pago)
+# resolve; no plano free, aceite o reset ou migre a persistência depois.
+services:
+  - type: web
+    name: jogo-claudio-lagosta
+    runtime: node
+    plan: starter
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: ADMIN_CODE
+        sync: false # código de liberação do dono — defina no painel, nunca no código
+      - key: IP_HASH_SALT
+        generateValue: true
+      - key: FREE_SECONDS
+        value: "300"
+      - key: PRICE_LABEL
+        value: "R$ 19,99"
+      - key: PAYMENT_URL
+        value: "https://pay.cakto.com.br/8dn96as_1503210"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATA_FILE
+        value: /var/data/paywall.json
+    disk:
+      name: paywall-data
+      mountPath: /var/data
+      sizeGB: 1

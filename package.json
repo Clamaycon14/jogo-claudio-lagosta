@@ -1,0 +1,1 @@
+{"description":"Servidor público do Jogo Oficial do Claudio Lagosta com paywall por IP (5 min grátis, depois R$ 19,99). Node puro, sem dependências.","engines":{"node":">=18"},"main":"server.js","name":"jogo-oficial-do-claudio-lagosta-server","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
