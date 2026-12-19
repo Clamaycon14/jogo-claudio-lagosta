@@ -773,6 +773,48 @@
     #aimBtn,#shootBtn{width:82px;height:82px}
     #refHud{left:max(16px,env(safe-area-inset-left,0px))}
   }
+
+  /* ===== TELA DE JOGO IGUAL AO VÍDEO: sem texto extra =====
+     Só ficam: pausa circular, 500 + barra vertical fina, munição
+     17/17 + barra segmentada, AIM, FIRE, mira central e a pistola.
+     Vida/acertos/vivos só dentro da pausa. Sem humano: só a mira
+     muda de cor. O selo "Tempo grátis" (servidor) continua. */
+  #duelHud,#humanWarn,#moveHint,#ammoWarn,#outBanner,#ranking,#roomPill,
+  #lockLabel,#hud,#reloadHint,#refTime,#refCombo,#countText,
+  #aimBtn .btn-pt,#shootBtn .btn-pt,#calibrateBtn,#weaponBtn,
+  #ammoHud .rifle-icon{display:none !important}
+  body.playing #toast,body.countdown #toast{display:none !important}
+  /* geometria fina igual ao vídeo */
+  #pauseBtn{width:38px;height:38px;font-size:11px;background:rgba(0,0,0,.28);
+    border:1.5px solid rgba(255,255,255,.6)}
+  #refHud{top:calc(54px + env(safe-area-inset-top,0px))}
+  #refScore{font-size:13px;font-weight:600}
+  #refEnergy{width:4px}
+  #ammoBox{font-size:17px}
+  #ammoBox small{font-size:12px}
+  #ammoTicks span{width:9px}
+  #aimBtn,#shootBtn{width:78px;height:78px;background:rgba(0,0,0,.04);
+    border:1.5px solid rgba(255,255,255,.5);color:rgba(255,255,255,.88)}
+  #aimBtn .btn-en,#shootBtn .btn-en{font-size:11px;opacity:.9}
+  body.aiming #aimBtn{background:rgba(255,255,255,.85);color:#111}
+  #crosshair{width:40px;height:40px;opacity:.8}
+  #crosshair .ring{inset:12px}
+  #crosshair.locked{opacity:1}
+  /* câmera caiu durante o jogo: só um botão circular sem texto */
+  body.playing #camBanner{width:auto;bottom:auto;top:calc(12px + env(safe-area-inset-top,0px));
+    background:transparent;border:none;padding:0;box-shadow:none}
+  body.playing #camBannerText{display:none}
+  body.playing #camBannerClose{width:44px;height:44px;min-height:44px;margin:0;padding:0;
+    border-radius:50%;font-size:0;background:rgba(0,0,0,.45);color:#fff;
+    border:1.5px solid rgba(255,255,255,.85)}
+  body.playing #camBannerClose::after{content:"⟳";font-size:22px;line-height:1}
+  @media (orientation:landscape) and (max-height:560px){
+    #aimBtn,#shootBtn{width:74px;height:74px}
+  }
+  /* único texto que fica: selo pequeno e discreto do tempo grátis */
+  #paywallBadge{font-size:11px !important;font-weight:600 !important;
+    padding:2px 9px !important;background:rgba(0,0,0,.35) !important;
+    bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important}
 </style>
 </head>
 <body>
@@ -968,7 +1010,8 @@
             </span>
           </div>
           <p style="font-size:15px;margin:8px 0 0">Se o adversário “nadar” contra o fundo ao virar o celular, ajuste o campo de visão até ele acompanhar o cenário juntinho. Durante o jogo, <strong>toque 2x na tela</strong> pra calibrar a mira no centro na hora.</p>
-          <button type="button" class="ghost-btn" id="soundBtnGame">Som: ligado</button>
+          <button type="button" class="ghost-btn" id="humanRetryPauseBtn">Reconhecimento do corpo: tentar de novo</button>
+      <button type="button" class="ghost-btn" id="soundBtnGame">Som: ligado</button>
           <button type="button" class="ghost-btn" id="restartBtnGame">Reiniciar partida</button>
           <button type="button" class="ghost-btn" id="quitBtnPause">Voltar ao menu</button>
         </div>
@@ -1171,7 +1214,7 @@
   var cameraOn = false, cameraStream = null; /* SÓ a traseira, sempre */
   var bestScore = 0;            // recorde da sessão
 
-  var W = 0, H = 0, DPR = 1, dprCap = 1.5;
+  var W = 0, H = 0, DPR = 1, dprCap = 1.25; /* canvas leve = giro ágil igual ao vídeo */
   var effAngle = 0, lastEffAngle = null;
   var pendingLandscapeAction = null; /* partida esperando paisagem real */
   var targets = [], particles = [], floaters = [], lasers = [];
@@ -2286,10 +2329,7 @@
       ctx.lineTo(bx + bw / 2, bh / 2); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "rgba(8,12,16,.85)"; ctx.fillRect(bx - bw / 2, bh * 0.22, bw, r * 0.07); ctx.fillStyle = "#fff";
     });
-    ctx.font = "800 15px Rajdhani, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.75)";
-    var meters = Math.max(2, Math.round(pickup.dist * 4)) + " M";
-    ctx.strokeText(meters, -r - 16, 0); ctx.fillStyle = "#fff"; ctx.fillText(meters, -r - 16, 0);
+    /* sem texto de distância na tela (igual ao vídeo) */
     ctx.restore();
   }
   /* ===== Fundo terraço (sem câmera): palmeiras, mesas e portas de vidro ===== */
@@ -2343,7 +2383,8 @@
     smokes.push({ x: x, y: y - 6, r: 12, age: 0, life: 0.9, vx: rand(-14, 14) });
   }
   function addFloater(x, y, text, color, big) {
-    floaters.push({ x: x, y: y, text: text, color: color, age: 0, big: !!big });
+    /* tela igual ao vídeo: nenhum texto flutuante sobre o cenário */
+    return;
   }
   function flashDamage() {
     damageFlash.classList.add("on");
@@ -2439,6 +2480,9 @@
       updateHumanWarn(true);
     });
   }
+  $("humanRetryPauseBtn").addEventListener("click", function () {
+    $("humanRetryBtn").click();
+  });
   $("humanRetryBtn").addEventListener("click", function () {
     poseFailed = false; poseFailCount = 0;
     ensurePoseDetector();
@@ -2455,6 +2499,10 @@
     return humanDetected() ? "seen" : "none";
   }
   function updateHumanWarn(force) {
+    /* sem banner na tela: sem humano, só a mira fica branca;
+       sobre o corpo, ela fica vermelha (discreta). */
+    $("humanWarn").classList.remove("show", "failed");
+    return;
     var box = $("humanWarn");
     var show = duel && (state === "playing" || state === "countdown");
     var status = show ? humanStatus() : "off";
