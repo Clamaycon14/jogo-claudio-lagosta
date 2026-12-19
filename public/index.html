@@ -863,6 +863,22 @@
     .arsenal-grid{grid-template-columns:1fr 1fr}
     .weapon-card img{height:118px}
   }
+
+  /* ===== Sem marcas de bala + vermelho progressivo (igual ao vídeo) =====
+     Recebeu tiro: as bordas ficam vermelhas e vão fechando/engrossando
+     conforme a vida cai; no impacto, pulsa forte e assenta no nível da
+     vida atual. --dmg/--dmgFrac são atualizados pelo jogo (vida). */
+  #damageFlash{opacity:var(--dmg,0);transition:opacity .35s ease;
+    box-shadow:inset 0 0 calc(70px + var(--dmgFrac,0)*140px) calc(16px + var(--dmgFrac,0)*66px) rgba(255,18,18,.88);
+    background:radial-gradient(ellipse at center,transparent calc(56% - var(--dmgFrac,0)*26%),rgba(255,0,0,.22) calc(78% - var(--dmgFrac,0)*12%),rgba(190,0,0,.78) 100%)}
+  #damageFlash.on{opacity:var(--dmgPulse,1);transition:opacity .07s ease}
+  body.low-energy #damageFlash:not(.on){animation:dmgPulse2 .75s ease-in-out infinite alternate}
+  @keyframes dmgPulse2{from{opacity:calc(var(--dmg,0)*.78)}to{opacity:min(1,calc(var(--dmg,0) + .22))}}
+  @media (prefers-reduced-motion: reduce){body.low-energy #damageFlash{animation:none}}
+  /* acertou o humano: a mira pisca vermelha no impacto */
+  #crosshair.hit{transform:translate(-50%,-50%) scale(1.22)}
+  #crosshair.hit .ring{border-color:#ff2d20;box-shadow:0 0 0 2px rgba(0,0,0,.4),0 0 22px rgba(255,45,32,.95)}
+  #crosshair.hit .tick{background:#ff2d20}
 </style>
 </head>
 <body>
@@ -883,7 +899,7 @@
   <div id="weaponName" role="status" aria-live="polite"></div>
   <div id="humanWarn" role="status" aria-live="polite">
     <strong id="humanWarnTitle">APONTE A CÂMERA PRA PESSOA</strong>
-    <span id="humanWarnSub">Nenhum corpo humano detectado — o tiro marca o cenário; o acerto precisa da pessoa na mira.</span>
+    <span id="humanWarnSub">Nenhum corpo humano detectado — o acerto precisa da pessoa na mira.</span>
     <button type="button" id="humanRetryBtn">Tentar de novo</button>
   </div>
 
@@ -981,7 +997,7 @@
           <ol class="steps">
             <li><span class="n">1</span><span>Escolha a <strong>quantidade de jogadores (2 a 6)</strong>, toque em <strong>Criar sala</strong> e mande o <strong>link público do jogo + o código da sala (só 2 números)</strong> pra galera. Cada um abre o link, digita os <strong>2 números</strong> e toca em <strong>Entrar</strong>. O lobby mostra as <strong>vagas</strong> até encher.</span></li>
             <li><span class="n">2</span><span>No lobby, cada um liga <strong>só a câmera traseira</strong> e fica <strong>pronto</strong> — é o seu cenário ao vivo, e ela <strong>não é enviada</strong> pra ninguém. Depois <strong>vire o celular deitado</strong>. Quando a sala <strong>enche e todos estão prontos</strong>, a batalha começa sozinha; quem criou também pode <strong>forçar o início com no mínimo 2</strong>. Todo mundo começa junto, na contagem, com <strong>vida 10/10</strong>.</span></li>
-            <li><span class="n">3</span><span><strong>Aponte a câmera traseira pra pessoa de verdade</strong> na sua frente: o jogo <strong>reconhece o corpo humano por dentro, sem marcar nada na tela</strong> — sem esqueleto, sem contorno, sem bola, sem quadrado e <strong>sem nome nenhum</strong>; só a <strong>mira muda de cor discreta</strong> quando está sobre ela; no topo ficam só a <strong>vida e os acertos</strong>. A mira fica <strong>fixa no centro</strong>: vire e incline o celular até a mira ficar <strong>no corpo ou na cabeça dela</strong> e aperte <strong>FIRE</strong>. Se <strong>nenhum humano</strong> estiver na câmera, o tiro sai igual e <strong>deixa a marca fixa no cenário</strong> — só o <strong>acerto/ponto</strong> exige a pessoa sob a mira. Cada acerto tira o <strong>dano da arma</strong> (1 a 5 de vida; na cabeça, +1) do adversário online; zerando os <strong>10 de vida</strong> ele cai. Troque de arma no botãozinho perto do FIRE. No fim, <strong>revanche</strong> na mesma sala!</span></li>
+            <li><span class="n">3</span><span><strong>Aponte a câmera traseira pra pessoa de verdade</strong> na sua frente: o jogo <strong>reconhece o corpo humano por dentro, sem marcar nada na tela</strong> — sem esqueleto, sem contorno, sem bola, sem quadrado e <strong>sem nome nenhum</strong>; só a <strong>mira muda de cor discreta</strong> quando está sobre ela; no topo ficam só a <strong>vida e os acertos</strong>. A mira fica <strong>fixa no centro</strong>: vire e incline o celular até a mira ficar <strong>no corpo ou na cabeça dela</strong> e aperte <strong>FIRE</strong>. Se <strong>nenhum humano</strong> estiver na câmera, o tiro sai igual, <strong>sem deixar marca nenhuma</strong> — só o <strong>acerto/ponto</strong> exige a pessoa sob a mira. Cada acerto <strong>deixa o adversário mais vermelho</strong>, sobe o <strong>número do dano</strong> e tira o <strong>dano da arma</strong> (1 a 5 de vida; na cabeça, +1) dele; quando <strong>você</strong> leva tiro, as <strong>bordas da tela ficam vermelhas</strong> conforme a sua vida cai; zerando os <strong>10 de vida</strong> ele cai. Troque de arma no botãozinho perto do FIRE. No fim, <strong>revanche</strong> na mesma sala!</span></li>
           </ol>
           <div class="legend" aria-label="Regras da batalha">
             <div><span class="legend-icon life" aria-hidden="true">♥</span><span>Vida de cada jogador<br><b>10/10 no começo</b></span></div>
@@ -989,7 +1005,7 @@
             <div><span class="legend-icon win" aria-hidden="true">★</span><span>Vida zerada (10 pontos)<br><b>eliminado — último vivo vence</b></span></div>
             <div><span class="legend-icon rematch" aria-hidden="true">⟳</span><span>Revanche<br><b>mesma sala, vida cheia</b></span></div>
           </div>
-          <p class="privacy">Só a <strong>câmera traseira</strong> liga: ela é o seu cenário ao vivo em tela cheia e <strong>não é enviada</strong> pra ninguém — o <strong>reconhecimento do corpo</strong> roda no seu próprio celular e nenhum vídeo é transmitido. O que viaja entre os celulares é só o <strong>jogo</strong> (nome, vida e acertos). Como a câmera não sabe quem é quem, cada acerto válido tira o dano da arma (1 a 5 de vida) do <strong>alvo da vez</strong> no rodízio entre os adversários vivos — o nome dele fica no topo da tela. Sem a pessoa na mira, o tiro sai igual e <strong>deixa marca fixa no cenário</strong> — só o <strong>acerto</strong> exige o humano detectado sob a mira.</p>
+          <p class="privacy">Só a <strong>câmera traseira</strong> liga: ela é o seu cenário ao vivo em tela cheia e <strong>não é enviada</strong> pra ninguém — o <strong>reconhecimento do corpo</strong> roda no seu próprio celular e nenhum vídeo é transmitido. O que viaja entre os celulares é só o <strong>jogo</strong> (nome, vida e acertos). Como a câmera não sabe quem é quem, cada acerto válido tira o dano da arma (1 a 5 de vida) do <strong>alvo da vez</strong> no rodízio entre os adversários vivos — o nome dele fica no topo da tela. Sem a pessoa na mira, o tiro sai igual, sem deixar marca — só o <strong>acerto</strong> exige o humano detectado sob a mira, e cada acerto deixa o adversário mais vermelho.</p>
         </div>
 
         <div class="panel setup-panel">
@@ -1003,7 +1019,7 @@
               <strong>Batalha online 2 a 6</strong><span>Você contra até 5 adversários reais. Vida 10 — último vivo vence.</span>
             </button>
             <button type="button" class="mode-btn" id="modeSolo" aria-pressed="false">
-              <strong>Treino solo</strong><span>Treine a mira nas esferas e placas — e atire na parede: as marcas ficam fixas no local.</span>
+              <strong>Treino solo</strong><span>Treine a mira nas esferas e placas de energia.</span>
             </button>
           </div>
 
@@ -1106,7 +1122,7 @@
         <div class="roster" id="lobbyPlayers" aria-label="Jogadores na sala"></div>
         <div class="rear-info">
           <strong>Só câmera traseira</strong>
-          <p>Toque no botão verde pra ligar <strong>só a traseira</strong> e ficar pronto. Nenhum vídeo é enviado: na batalha, <strong>aponte a câmera pra pessoa de verdade</strong> — o jogo <strong>reconhece o corpo humano por dentro, sem marcar nada na tela</strong> — sem esqueleto, sem contorno e sem nome sobre ela; só a mira muda de cor discreta. Cada acerto tira o dano da arma (1 a 5 de vida) do <strong>alvo da vez</strong> (nome no topo, em rodízio entre os vivos): <strong>zerar os 10 de vida elimina</strong> e o <strong>último vivo vence</strong>. Sem humano na câmera, o tiro sai igual e deixa marca fixa no cenário; só o acerto exige a pessoa sob a mira.</p>
+          <p>Toque no botão verde pra ligar <strong>só a traseira</strong> e ficar pronto. Nenhum vídeo é enviado: na batalha, <strong>aponte a câmera pra pessoa de verdade</strong> — o jogo <strong>reconhece o corpo humano por dentro, sem marcar nada na tela</strong> — sem esqueleto, sem contorno e sem nome sobre ela; só a mira muda de cor discreta. Cada acerto tira o dano da arma (1 a 5 de vida) do <strong>alvo da vez</strong> (nome no topo, em rodízio entre os vivos): <strong>zerar os 10 de vida elimina</strong> e o <strong>último vivo vence</strong>. Sem humano na câmera, o tiro sai igual, sem deixar marca; só o acerto exige a pessoa sob a mira — e cada acerto deixa o adversário mais vermelho.</p>
         </div>
         <div class="lobby-btns">
           <button type="button" class="start-btn" id="lobbyCamBtn">LIGAR CÂMERA TRASEIRA E FICAR PRONTO</button>
@@ -1290,94 +1306,10 @@
   var lastCanvasTapAt = 0;
   var prevHeading = 0, prevPitch = 0, viewVelX = 0, viewVelY = 0;
   var shells = [], smokes = [], dust = [], shockwaves = [], fireballs = [];
-  /* Marcas de tiro FIXAS no cenário (igual ao vídeo): cada furo guarda a
-     direção do mundo (azimute/elevação) do tiro e é reprojetado a cada
-     quadro pela orientação do celular — girar o aparelho move parede e
-     furos juntos, e os furos acumulam onde acertou. */
-  var bulletHoles = [], holeSprites = null;
-  function makeHoleSprites() {
-    var variants = [];
-    for (var v = 0; v < 4; v++) {
-      var c = document.createElement("canvas"); c.width = c.height = 96;
-      var g = c.getContext("2d"), cx = 48, cy = 48;
-      var seed = 1234 + v * 777;
-      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      /* lasca clara ao redor (reboco quebrado) */
-      g.beginPath();
-      for (var i = 0; i <= 11; i++) {
-        var ang = i / 11 * Math.PI * 2, rr = 17 + rnd() * 13;
-        var px = cx + Math.cos(ang) * rr, py = cy + Math.sin(ang) * rr * 0.92;
-        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
-      }
-      g.closePath();
-      g.fillStyle = "rgba(232,228,218,.88)"; g.fill();
-      g.strokeStyle = "rgba(90,84,74,.55)"; g.lineWidth = 1.6; g.stroke();
-      /* rachaduras finas saindo do furo */
-      g.strokeStyle = "rgba(70,64,56,.6)"; g.lineWidth = 1.3;
-      for (var k = 0; k < 5; k++) {
-        var ca = rnd() * Math.PI * 2, cl = 24 + rnd() * 20;
-        g.beginPath(); g.moveTo(cx + Math.cos(ca) * 9, cy + Math.sin(ca) * 9);
-        g.lineTo(cx + Math.cos(ca) * cl, cy + Math.sin(ca) * cl * 0.92); g.stroke();
-      }
-      /* sombra interna + furo escuro irregular */
-      var grad = g.createRadialGradient(cx - 3, cy - 3, 2, cx, cy, 17);
-      grad.addColorStop(0, "rgba(12,10,9,1)");
-      grad.addColorStop(0.62, "rgba(26,22,19,.98)");
-      grad.addColorStop(1, "rgba(60,52,44,.85)");
-      g.beginPath();
-      for (var j = 0; j <= 9; j++) {
-        var ja = j / 9 * Math.PI * 2, jr = 10.5 + rnd() * 4.5;
-        var jx = cx + Math.cos(ja) * jr, jy = cy + Math.sin(ja) * jr * 0.94;
-        if (j === 0) g.moveTo(jx, jy); else g.lineTo(jx, jy);
-      }
-      g.closePath(); g.fillStyle = grad; g.fill();
-      g.beginPath(); g.arc(cx, cy, 5.2, 0, Math.PI * 2);
-      g.fillStyle = "rgba(5,4,4,1)"; g.fill();
-      variants.push(c);
-    }
-    return variants;
-  }
-  function addBulletHoleAt(az, el, sizeMul, big) {
-    if (!holeSprites) holeSprites = makeHoleSprites();
-    bulletHoles.push({
-      az: wrapDeg(az), el: clamp(el, -70, 80),
-      s: rand(0.82, 1.22) * (sizeMul || 1), v: Math.floor(Math.random() * 4),
-      rot: rand(0, Math.PI * 2), big: !!big
-    });
-    if (bulletHoles.length > 220) bulletHoles.shift(); /* teto leve: performance */
-  }
-  function addBulletHole(offAz, offEl, sizeMul) {
-    var hp = headingPitch();
-    var spread = (weapon().spreadDeg || 0.24) * (aiming ? 0.35 : 1);
-    addBulletHoleAt(
-      hp.yaw + (offAz != null ? offAz : rand(-spread, spread)),
-      hp.pitch + (offEl != null ? offEl : rand(-spread, spread)), sizeMul);
-    if (offAz != null) return; /* bago da escopeta: poeira só uma vez, no centro */
-    /* impacto na parede: poeira de reboco + faíscas curtas no ponto do tiro */
-    for (var i = 0; i < Math.round(9 * quality); i++) {
-      var ang = rand(0, Math.PI * 2), spd = rand(26, 130);
-      particles.push({ x: W / 2, y: H / 2, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 26,
-        life: rand(0.3, 0.7), age: 0, size: rand(1.6, 3.6),
-        color: Math.random() < 0.35 ? "#ffb35c" : "#d8d2c4", spark: Math.random() < 0.4 });
-    }
-    smokes.push({ x: W / 2, y: H / 2 - 4, r: 7, age: 0, life: rand(0.5, 0.85), vx: rand(-10, 10) });
-  }
-  function drawBulletHoles() {
-    if (!bulletHoles.length) return;
-    if (!holeSprites) holeSprites = makeHoleSprites();
-    var focal = viewFocal();
-    for (var i = 0; i < bulletHoles.length; i++) {
-      var h = bulletHoles[i], p = projectDir(h.az, h.el);
-      if (p.depth < 0.22) continue;
-      var size = clamp(focal * 0.021 * h.s / Math.max(0.35, p.depth), 8, h.big ? 96 : 34);
-      if (p.x < -size || p.x > W + size || p.y < -size || p.y > H + size) continue;
-      ctx.save();
-      ctx.globalAlpha = (p.depth < 0.45 ? (p.depth - 0.22) / 0.23 : 1) * (h.big ? 0.92 : 1);
-      ctx.translate(p.x, p.y); ctx.rotate(h.rot);
-      ctx.drawImage(holeSprites[h.v], -size / 2, -size / 2, size, size);
-      ctx.restore();
-    }
-  }
+  /* SEM marcas de bala: tiro que erra não deixa furo nenhum no cenário.
+     Só ficam efeitos passageiros: clarão vermelho + número de dano no
+     acerto ao humano, e a vinheta vermelha ao receber tiro. */
+  var hitFlashes = [];
   /* Assets fotorrealistas recortados (fundo transparente), desenhados sobre a câmera ao vivo */
   /* Sprites fotorrealistas EMBUTIDOS no próprio arquivo (data URI):
      o jogo funciona idêntico hospedado fora, exportado ou offline de arquivos. */
@@ -1497,7 +1429,7 @@
       lockBonus:2, scoreMul:1.25, zoom:1.15, spreadDeg:.16, hitCooldown:760, shell:"none", vib:55,
       scale:0.68, ax:0.484, ay:0.244, sx:0.484, sy:0.244, mx:0.484, my:0.068, rot:0, flash:1.05, soundFreq:130, soundDur:.28, soundVol:.58 },
     { id:"espingarda", name:"Escopeta", sprite:"espingarda", mode:"semi",
-      desc:"6 cartuchos: cada tiro espalha 8 bagos, deixa várias marcas na parede e pega mesmo fora do centro. Dano 3 de vida.",
+      desc:"6 cartuchos: cada tiro espalha 8 bagos e pega mesmo fora do centro. Dano 3 de vida.",
       dmg:2.4, dmgLife:3, rate:900, mag:6, reserve0:24, recoil:2.3, recoilDecay:6.5, reloadMs:2600,
       lockBonus:42, scoreMul:1.2, zoom:1.08, spreadDeg:1.5, pellets:8, pad:48, hitCooldown:880, shell:"shotgun", vib:70,
       scale:0.58, ax:0.436, ay:0.4396, sx:0.436, sy:0.4396, mx:0.436, my:0.0214, rot:0, flash:1.5, soundFreq:85, soundDur:.34, soundVol:.65 },
@@ -1634,7 +1566,7 @@
     } else {
       focal = Math.max((H / 2) / Math.tan(31 * D2R), (W / 2) / Math.tan(37 * D2R));
     }
-    focal *= zoomNow; /* AIM aproxima cenário, marcas e alvos juntos (sniper: zoom forte) */
+    focal *= zoomNow; /* AIM aproxima cenário e alvos juntos (sniper: zoom forte) */
     focalCache.key = key; focalCache.value = focal;
     return focal;
   }
@@ -2522,12 +2454,85 @@
     smokes.push({ x: x, y: y - 6, r: 12, age: 0, life: 0.9, vx: rand(-14, 14) });
   }
   function addFloater(x, y, text, color, big) {
-    /* tela igual ao vídeo: nenhum texto flutuante sobre o cenário */
+    /* tela igual ao vídeo: nenhum texto flutuante sobre o cenário —
+       a única exceção é o número de dano do acerto (addDamageNumber) */
     return;
   }
+  /* Número de dano subindo do ponto do acerto, igual ao vídeo */
+  function addDamageNumber(x, y, dmg, head) {
+    floaters.push({ x: x + rand(-16, 16), y: y - 36, age: 0, dmg: true,
+      text: "-" + dmg, big: !!head || dmg >= 3,
+      color: head ? "#ffd60a" : "#ffffff", stroke: "rgba(190,0,0,.92)" });
+    if (floaters.length > 14) floaters.shift();
+  }
+  /* Clarão vermelho no ponto onde pegou no adversário + gotas rápidas.
+     Passageiro: some em ~0,4s e não deixa marca nenhuma. */
+  var crosshairHitTimer = null;
+  function spawnHitFlash(x, y, dmg, head) {
+    hitFlashes.push({ x: x, y: y, age: 0, life: 0.38,
+      size: clamp(48 + dmg * 13 + (head ? 24 : 0), 54, 132), head: !!head });
+    if (hitFlashes.length > 10) hitFlashes.shift();
+    for (var i = 0; i < Math.round((10 + dmg * 4) * quality); i++) {
+      var ang = rand(0, Math.PI * 2), spd = rand(60, 300);
+      particles.push({ x: x, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 90,
+        life: rand(0.25, 0.55), age: 0, size: rand(2, 5),
+        color: ["#ff2d20", "#c40000", "#ff6b5e", "#ffffff"][Math.floor(Math.random() * 4)],
+        spark: Math.random() < 0.35 });
+    }
+    crosshair.classList.add("hit");
+    if (crosshairHitTimer) clearTimeout(crosshairHitTimer);
+    crosshairHitTimer = setTimeout(function () { crosshair.classList.remove("hit"); }, 150);
+  }
+  function drawHitFlashes(dt) {
+    for (var i = hitFlashes.length - 1; i >= 0; i--) {
+      var f = hitFlashes[i];
+      f.age += dt;
+      if (f.age >= f.life) { hitFlashes.splice(i, 1); continue; }
+      var k = f.age / f.life, r = f.size * (0.72 + k * 0.55);
+      ctx.save();
+      var g = ctx.createRadialGradient(f.x, f.y, 1, f.x, f.y, r);
+      g.addColorStop(0, "rgba(255,60,40," + (0.72 * (1 - k)).toFixed(3) + ")");
+      g.addColorStop(0.45, "rgba(255,0,0," + (0.42 * (1 - k)).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(200,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.fill();
+      /* X de acerto sobre o ponto, abrindo e sumindo */
+      var d0 = 9 + k * 16, d1 = d0 + 13;
+      ctx.strokeStyle = "rgba(255,45,32," + (0.95 * (1 - k)).toFixed(3) + ")";
+      ctx.lineWidth = 3.4; ctx.lineCap = "round";
+      ctx.beginPath();
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function (sg) {
+        ctx.moveTo(f.x + sg[0] * d0, f.y + sg[1] * d0);
+        ctx.lineTo(f.x + sg[0] * d1, f.y + sg[1] * d1);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  /* Vinheta vermelha das bordas conforme a SUA vida: vida cheia = nada;
+     cada tiro recebido engrossa e fecha mais o vermelho (igual ao vídeo).
+     No impacto ela pulsa forte (flashDamage) e assenta neste nível. */
+  function updateDamageVignette() {
+    var frac = 0;
+    if ((state === "playing" || state === "paused") && maxEnergy > 0)
+      frac = clamp(1 - energy / maxEnergy, 0, 1);
+    var key = frac.toFixed(3);
+    if (updateDamageVignette._last === key) return;
+    updateDamageVignette._last = key;
+    var base = frac <= 0 ? 0 : 0.16 + 0.84 * Math.pow(frac, 1.12);
+    damageFlash.style.setProperty("--dmgFrac", key);
+    damageFlash.style.setProperty("--dmg", base.toFixed(3));
+    damageFlash.style.setProperty("--dmgPulse", Math.min(1, base + 0.5).toFixed(3));
+  }
+  var damageFlashTimer = null;
   function flashDamage() {
+    updateDamageVignette();
     damageFlash.classList.add("on");
-    setTimeout(function () { damageFlash.classList.remove("on"); }, 380);
+    if (damageFlashTimer) clearTimeout(damageFlashTimer);
+    damageFlashTimer = setTimeout(function () {
+      damageFlash.classList.remove("on");
+      updateDamageVignette();
+    }, 420);
   }
   function showToast(msg, big, ms) {
     toastEl.textContent = msg;
@@ -2544,8 +2549,9 @@
      cantos ou pontos) — só a mira muda de cor discreta sobre o humano.
      Mira fixa no centro sobre o corpo ou a cabeça =
      acerto no adversário online (vida 10). Sem humano detectado, o tiro
-     sai igual (munição, flash, cápsula) e deixa marca fixa no cenário —
-     só o ponto/acerto no adversário exige o humano sob a mira.
+     sai igual (munição, flash, cápsula) e NÃO deixa marca nenhuma —
+     só o ponto/acerto no adversário exige o humano sob a mira. Cada
+     acerto deixa o adversário mais vermelho e sobe o número do dano.
      Carrega de CDN com reserva: se um servidor falhar, tenta o outro. */
   var POSE_SOURCES = [
     { js: "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js",
@@ -2633,8 +2639,8 @@
   }
   function updateHumanWarn() {
     /* Tela limpa, sem banner: sem humano, só a mira fica branca; sobre o
-       corpo, ela fica vermelha (discreta). O FIRE atira sempre — sem
-       humano é tiro no cenário com marca; só o acerto exige a pessoa. */
+       corpo, ela fica vermelha (discreta). O FIRE atira sempre, sem
+       deixar marca; só o acerto exige a pessoa sob a mira. */
     $("humanWarn").classList.remove("show", "failed");
   }
 
@@ -2900,16 +2906,57 @@
       }
     }
   }
-  /* Reconhecimento INVISÍVEL: nada é desenhado sobre a pessoa — sem
-     esqueleto, sem contorno, sem cantos e sem pontos. A detecção roda
-     só por dentro (humanHitPart) e o acerto continua igual; na tela,
-     só a mira muda de cor discreta quando está sobre o humano.
-     Aqui fica apenas o clarão do tiro dele. */
+  /* Reconhecimento sem esqueleto/contorno/cantos/pontos sobre a pessoa.
+     O que aparece é só o efeito do dano, igual ao vídeo: a cada tiro que
+     pega, o adversário vai ficando mais vermelho (brilho vermelho macio
+     sobre o corpo, sem quadrado nem marca de bala), com um pulso forte
+     no impacto que assenta no nível da vida que ele já perdeu.
+     Aqui também fica o clarão do tiro dele. */
   function drawOpponent() {
     if (!duel || !opponent) return;
     if (state !== "playing" && state !== "paused" && state !== "ended") return;
     var o = opponent;
-    if (o.muzzleFx <= 0 || !humanDetected()) return;
+    if (!humanDetected()) return;
+    /* vermelho progressivo: vida dele caindo = corpo mais vermelho */
+    var lifeNow = botMode ? oppLife
+      : (function () { var t = currentTarget(); return t ? (t.energy == null ? DUEL_LIFE : t.energy) : oppLife; })();
+    var lostFrac = clamp(1 - lifeNow / DUEL_LIFE, 0, 1);
+    if (lostFrac > 0 || o.hurt > 0) {
+      var alpha = Math.min(0.68, (lostFrac > 0 ? 0.08 + lostFrac * 0.42 : 0) + o.hurt * 0.26);
+      var ptsZ = human.pts.map(zoomPt), swZ = human.shoulderW * zoomNow;
+      var headZ = zoomPt(human.head); headZ.r = human.head.r * zoomNow;
+      var shMid = { x: (ptsZ[11].x + ptsZ[12].x) / 2, y: (ptsZ[11].y + ptsZ[12].y) / 2 };
+      var hipL = ptsZ[23], hipR = ptsZ[24];
+      var hipMid = (hipL.v > 0.3 && hipR.v > 0.3)
+        ? { x: (hipL.x + hipR.x) / 2, y: (hipL.y + hipR.y) / 2 }
+        : { x: shMid.x, y: shMid.y + swZ * 1.35 };
+      var cx = (shMid.x + hipMid.x) / 2, cy = (headZ.y + hipMid.y) / 2;
+      var rx = clamp(swZ * 1.02, 46, W * 0.42);
+      var ry = clamp(Math.abs(hipMid.y - headZ.y) * 0.62 + headZ.r * 0.5, rx * 0.85, H * 0.62);
+      /* brilho elíptico macio: gradiente no espaço escalado some nas
+         bordas em todas as direções — sem contorno duro sobre a pessoa */
+      ctx.save();
+      ctx.translate(cx, cy); ctx.scale(1, ry / rx);
+      var rg = ctx.createRadialGradient(0, 0, 1, 0, 0, rx);
+      rg.addColorStop(0, "rgba(255,28,16," + alpha.toFixed(3) + ")");
+      rg.addColorStop(0.55, "rgba(255,0,0," + (alpha * 0.55).toFixed(3) + ")");
+      rg.addColorStop(1, "rgba(200,0,0,0)");
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      /* tronco e cabeça um pouco mais firmes, seguindo o corpo de verdade */
+      ctx.save();
+      ctx.shadowColor = "rgba(255,20,10,.85)"; ctx.shadowBlur = 26;
+      ctx.fillStyle = "rgba(255,20,10," + (alpha * 0.38).toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.moveTo(ptsZ[11].x, ptsZ[11].y); ctx.lineTo(ptsZ[12].x, ptsZ[12].y);
+      ctx.lineTo(hipMid.x + (ptsZ[12].x - shMid.x) * 0.72, hipMid.y);
+      ctx.lineTo(hipMid.x + (ptsZ[11].x - shMid.x) * 0.72, hipMid.y);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(headZ.x, headZ.y, headZ.r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    if (o.muzzleFx <= 0) return;
     var pts = human.pts;
     var hand = zoomPt(pts[16].v > 0.35 ? pts[16] : pts[15].v > 0.35 ? pts[15] : human.head);
     var mr = clamp(human.shoulderW * zoomNow * 0.55, 26, 90);
@@ -2930,35 +2977,32 @@
     }
   }
   /* Acerto online com o dano DA ARMA (1 a 5 de vida; cabeça +1).
-     opts: { dmg, mark:false } — granada/virote chegam pelo projétil. */
+     opts: { dmg, x, y } — granada/virote chegam pelo projétil, com o
+     ponto do impacto pra o clarão e o número subirem dali. */
   function duelShoot(wpn, hitPart, opts) {
     if (iAmOut) return;
     wpn = wpn || weapon(); opts = opts || {};
     var nowMs = performance.now();
     netDuelShot();
     /* Só o acerto/ponto exige humano detectado sob a mira (humanHitPart).
-       Sem humano — ou mirando fora do corpo — o tiro sai igual e a marca
-       fica fixa no cenário onde acertou, acumulando ao girar o celular. */
+       Sem humano — ou mirando fora do corpo — o tiro sai igual e não
+       deixa marca nenhuma no cenário. */
     if (hitPart === undefined) hitPart = duelOver ? null : humanHitPart();
-    if (!hitPart) {
-      combo = 0;
-      if (opts.mark !== false) addBulletHole(); /* tiro no cenário: furo pregado na parede */
-      return;
-    }
-    if (nowMs - lastDuelHitAt < (wpn.hitCooldown || 320)) { /* rajada não derrete a vida */
-      if (opts.mark !== false) addBulletHole(); /* desviou: a marca fica na parede atrás dele */
-      return;
-    }
+    if (!hitPart) { combo = 0; return; }
+    if (nowMs - lastDuelHitAt < (wpn.hitCooldown || 320)) return; /* rajada não derrete a vida */
     var target = botMode ? null : currentTarget();
-    if (!botMode && !target) { if (opts.mark !== false) addBulletHole(); checkBattleEnd(); return; }
+    if (!botMode && !target) { checkBattleEnd(); return; }
     lastDuelHitAt = nowMs;
     var dmg = opts.dmg || wpn.dmgLife || 1;
     if (hitPart === "head" && !opts.splash) dmg = Math.min(6, dmg + 1);
     hits++; combo++; maxCombo = Math.max(maxCombo, combo);
     myHitsOnOpp++; myDamageDealt += dmg;
     score = myDamageDealt * 10;
-    opponent.hurt = 1;
-    explode(W / 2, H / 2, ["#ff5147", "#ffc857", "#ffffff"], 24);
+    opponent.hurt = 1; /* pulso vermelho no corpo; o nível fixo vem da vida perdida */
+    var hitX = opts.x != null ? opts.x : W / 2;
+    var hitY = opts.y != null ? opts.y : H / 2;
+    spawnHitFlash(hitX, hitY, dmg, hitPart === "head");
+    addDamageNumber(hitX, hitY, dmg, hitPart === "head");
     sfx.hit(); vibrate(52);
     if (botMode) {
       oppLife = Math.max(0, DUEL_LIFE - myDamageDealt);
@@ -3150,6 +3194,7 @@
     if (Math.abs(tbw - (renderHud._tbw || 0)) > 0.15) {
       renderHud._tbw = tbw; timeBar.style.width = tbw + "%";
     }
+    updateDamageVignette(); /* bordas vermelhas acompanham a vida atual */
     if (key === hudCacheKey) return;
     hudCacheKey = key;
     hudScore.textContent = duel ? myHitsOnOpp : score;
@@ -3254,12 +3299,7 @@
       var one = findLockedAt(px, py, wpn);
       if (one) hitList.push(one);
     }
-    if (!hitList.length) {
-      combo = 0;
-      if (!wpn.projectileMs) addBulletHole(); /* marca fixa no local da parede onde acertou */
-      renderHud();
-      return;
-    }
+    if (!hitList.length) { combo = 0; renderHud(); return; } /* errou: sem marca nenhuma */
     hitList.forEach(function (t) {
       if (targets.indexOf(t) < 0) return;
       var p = targetPos(t);
@@ -3327,24 +3367,22 @@
       fireballs.push({ x: px, y: py, age: 0, life: 0.8, size: 210, rot: rand(0, Math.PI * 2) });
       shockwaves.push({ x: px, y: py, r: 10, age: 0, life: 0.55 });
       sfx.explosion(); vibrate(90); shake = Math.min(1.5, shake + 0.55);
-      addBulletHoleAt(pr.az, pr.el, 3.4, true); /* queimadura fixa no cenário */
       if (pr.duel) {
         var direct = humanHitPartAt(px, py, 8);
-        if (direct) { duelShoot(pr.wpn, direct, { mark: false }); return; }
+        if (direct) { duelShoot(pr.wpn, direct, { x: px, y: py }); return; }
         var splashPad = humanDetected() ? Math.max(80, human.shoulderW * zoomNow * 0.85) : 90;
         var splash = humanHitPartAt(px, py, splashPad);
-        if (splash) duelShoot(pr.wpn, splash, { mark: false, dmg: 2, splash: true });
+        if (splash) duelShoot(pr.wpn, splash, { dmg: 2, splash: true, x: px, y: py });
         else combo = 0;
         renderHud(); return;
       }
       soloImpact(pr.wpn, px, py); return;
     }
-    /* besta: virote crava — marca pequena e fixa, sem barulho */
-    addBulletHoleAt(pr.az, pr.el, 0.55);
+    /* besta: virote chega silencioso e não deixa marca nenhuma */
     tone(1400, 700, 0.05, "square", 0.05);
     if (pr.duel) {
       var hitPart = humanHitPartAt(px, py, 6);
-      if (hitPart) duelShoot(pr.wpn, hitPart, { mark: false });
+      if (hitPart) duelShoot(pr.wpn, hitPart, { x: px, y: py });
       else combo = 0;
       renderHud(); return;
     }
@@ -3392,9 +3430,9 @@
     ensureAudio();
     if (reloading) return;
     if (duel && iAmOut) { showToast("Você foi eliminado — assistindo até sobrar um vivo.", false, 1800); return; }
-    /* FIRE SEMPRE atira (igual ao vídeo): gasta munição, flash, cápsula e
-       marca fixa no cenário. Só o PONTO/acerto no adversário exige humano
-       detectado sob a mira — sem humano, é tiro no cenário com marca. */
+    /* FIRE SEMPRE atira (igual ao vídeo): gasta munição, flash e cápsula,
+       sem deixar marca nenhuma. Só o PONTO/acerto no adversário exige
+       humano detectado sob a mira. */
     var wpn = weapon();
     var nowMs = performance.now();
     if (!fromBurst && nowMs - lastShotAt < wpn.rate) return;
@@ -3424,13 +3462,16 @@
     crosshair.classList.add("fired");
     setTimeout(function () { crosshair.classList.remove("fired"); }, 90);
     if (wpn.projectileMs) { launchProjectile(wpn); renderHud(); return; }
-    if (wpn.pellets) { /* escopeta: vários bagos, várias marcas fixas */
+    if (wpn.pellets) { /* escopeta: bagos espalham, sem marca nenhuma */
       for (var pi = 0; pi < wpn.pellets; pi++) {
-        var pa = rand(0, Math.PI * 2), pr2 = Math.abs(rand(-1, 1)) * wpn.spreadDeg;
-        addBulletHole(Math.cos(pa) * pr2, Math.sin(pa) * pr2 * 0.8, 0.62);
+        var pa = rand(0, Math.PI * 2), pr2 = Math.abs(rand(-1, 1)) * 46;
+        particles.push({ x: W / 2 + Math.cos(pa) * pr2, y: H / 2 + Math.sin(pa) * pr2 * 0.8,
+          vx: Math.cos(pa) * rand(30, 90), vy: Math.sin(pa) * rand(30, 90) - 30,
+          life: rand(0.18, 0.4), age: 0, size: rand(1.6, 3),
+          color: "#ffd9a0", spark: true });
       }
       smokes.push({ x: W / 2, y: H / 2 - 4, r: 9, age: 0, life: 0.8, vx: rand(-10, 10) });
-      if (duel) duelShoot(wpn, undefined, { mark: false });
+      if (duel) duelShoot(wpn);
       else soloImpact(wpn, W / 2, H / 2);
       renderHud(); return;
     }
@@ -3518,10 +3559,12 @@
     $("countOverlay").classList.toggle("show", next === "countdown");
     pauseOverlay.classList.toggle("show", next === "paused");
     endOverlay.classList.toggle("show", next === "ended");
+    if (next !== "playing" && next !== "paused") damageFlash.classList.remove("on");
+    updateDamageVignette();
     updateRotateHint();
   }
   function resetMatch() {
-    targets = []; particles = []; floaters = []; lasers = []; bulletHoles = []; projectiles = [];
+    targets = []; particles = []; floaters = []; lasers = []; hitFlashes = []; projectiles = [];
     score = 0; energy = maxEnergy; combo = 0; maxCombo = 0; shots = 0; hits = 0;
     myHitsOnOpp = 0; oppHitsOnMe = 0; oppLife = DUEL_LIFE; myDamageDealt = 0;
     duelOver = false; duelWon = false; duelDraw = false; duelEndReason = "";
@@ -3540,6 +3583,7 @@
     prevHeading = 0; prevPitch = 0; viewVelX = 0; viewVelY = 0;
     myFinished = false; matchFinalized = false; stateSyncTimer = 0;
     camBanner.classList.remove("show");
+    damageFlash.classList.remove("on"); updateDamageVignette(); /* vida cheia: sem vermelho */
   }
   function startGame() { /* treino solo */
     if (state === "lobby" || state === "countdown") return; /* solo não fura a sala */
@@ -3575,7 +3619,7 @@
     $("countText").textContent = cameraOn
       ? "Batalha com " + matchPlayerCount + (matchPlayerCount === 1 ? " jogador (bot de teste)" : " jogadores") +
         "! Vida 10 pra cada um — aponte a câmera pra pessoa, acerte no corpo dela e derrube um por um. Último vivo vence. Vire o celular deitado…"
-      : "Sem câmera traseira você não enxerga a pessoa: o tiro marca o cenário, mas o acerto precisa dela na mira. Ligue a câmera no lobby!";
+      : "Sem câmera traseira você não enxerga a pessoa: o acerto precisa dela na mira. Ligue a câmera no lobby!";
     if (countTimer) clearInterval(countTimer);
     function tickCount() {
       var left = matchStartAt - Date.now();
@@ -3786,7 +3830,7 @@
     pendingLandscapeAction = null;
     releaseLandscapeLock();
     stopCamera();
-    targets = []; particles = []; floaters = []; lasers = [];
+    targets = []; particles = []; floaters = []; lasers = []; hitFlashes = [];
     camBanner.classList.remove("show");
     setState("menu");
     updateModeUI();
@@ -4012,7 +4056,7 @@
   }
   function draw(dt) {
     /* AIM: levanta a arma e aproxima a luneta (sniper = zoom forte).
-       Vídeo, marcas, alvos e corpo usam o MESMO zoom — nada nada. */
+       Vídeo, alvos e corpo usam o MESMO zoom — nada nada. */
     aimK += ((aiming ? 1 : 0) - aimK) * Math.min(1, dt * 7);
     if (dt === 0) aimK = aiming ? 1 : 0;
     zoomNow = 1 + aimK * ((weapon().zoom || 1) - 1);
@@ -4037,7 +4081,7 @@
     ctx.restore();
     }
 
-    drawBulletHoles(); /* furos pregados na parede, atrás de alvos e arma */
+    drawHitFlashes(dt); /* clarão vermelho passageiro do acerto, sem marca */
     drawProjectiles(); /* granada/virote voando até o ponto mirado */
     targets.forEach(drawTarget);
     drawOpponent();
@@ -4092,12 +4136,13 @@
     for (var fi = floaters.length - 1; fi >= 0; fi--) {
       var f = floaters[fi];
       f.age += dt;
-      if (f.age > 1.05) { floaters.splice(fi, 1); continue; }
+      if (f.age > (f.dmg ? 0.95 : 1.05)) { floaters.splice(fi, 1); continue; }
       ctx.save();
-      ctx.globalAlpha = 1 - Math.max(0, f.age - 0.55) / 0.5;
-      ctx.font = "900 " + (f.big ? 40 : 28) + "px Rajdhani, sans-serif";
-      ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,.65)";
-      var fy = f.y - f.age * 62;
+      ctx.globalAlpha = 1 - Math.max(0, f.age - 0.5) / 0.45;
+      var pop = f.dmg ? 1 + Math.max(0, 0.16 - f.age) * 1.6 : 1;
+      ctx.font = "900 " + Math.round((f.big ? 46 : 36) * pop) + "px Rajdhani, sans-serif";
+      ctx.lineWidth = 6; ctx.strokeStyle = f.stroke || "rgba(0,0,0,.65)";
+      var fy = f.y - f.age * (f.dmg ? 88 : 62);
       ctx.strokeText(f.text, f.x, fy);
       ctx.fillStyle = f.color;
       ctx.fillText(f.text, f.x, fy);
@@ -4841,7 +4886,7 @@
     if (cameraOn) stopCamera();
     ensureAudio();
     setReady(true);
-    showToast("Pronto sem câmera — o tiro sai e marca o cenário; o acerto precisa da pessoa na mira.", false, 3000);
+    showToast("Pronto sem câmera — o tiro sai, mas o acerto precisa da pessoa na mira.", false, 3000);
   });
   $("copyCodeBtn").addEventListener("click", function () {
     var btn = this;
@@ -5170,14 +5215,6 @@
   }
   /* Reancora os alvos: direção atual vira o centro, sem os alvos pularem de lugar */
   function reanchorTargets(oldBasis) {
-    /* furos na parede reancoram junto: continuam no mesmo lugar do cenário */
-    bulletHoles.forEach(function (h) {
-      var az = h.az * D2R, el = h.el * D2R;
-      var dir = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
-      var x = vDot(dir, oldBasis.right), y = vDot(dir, oldBasis.up), z = vDot(dir, oldBasis.forward);
-      h.az = Math.atan2(x, z) * R2D;
-      h.el = Math.asin(clamp(y, -1, 1)) * R2D;
-    });
     targets.forEach(function (t) {
       var az = t.az * D2R, el = t.el * D2R;
       var dir = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
