@@ -71,7 +71,7 @@
       'font-size:19px;text-decoration:none;padding:16px;border-radius:14px;margin-bottom:18px">' +
       "Pagar e liberar o jogo</a>" +
       '<p style="margin:0 0 8px;font-size:14px;opacity:.85">' +
-      "Já pagou? Digita o código de liberação:</p>" +
+      "Tem código bônus ou já pagou? Digita aqui:</p>" +
       '<div style="display:flex;gap:8px">' +
       '<input id="paywallCode" type="text" autocomplete="off" placeholder="Código" ' +
       'style="flex:1;min-width:0;padding:13px;border-radius:12px;border:1px solid #2b4a42;' +
@@ -96,7 +96,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: code }),
       }).then(function (r) {
-        if (r && r.unlocked) { applyStatus(r); }
+        if (r && (r.unlocked || r.blocked===false)) { applyStatus(r); }
         else { msg.textContent = (r && r.error) || "Código inválido."; }
       }).catch(function () { msg.textContent = "Sem conexão. Tenta de novo."; });
     });

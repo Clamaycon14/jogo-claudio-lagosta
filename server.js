@@ -41,6 +41,8 @@ const PRICE_LABEL = process.env.PRICE_LABEL || "R$ 19,99";
 const PAYMENT_URL =
   process.env.PAYMENT_URL || "https://pay.cakto.com.br/8dn96as_1503210";
 const ADMIN_CODE = process.env.ADMIN_CODE || "";
+const BONUS_CODE = process.env.BONUS_CODE || "AMIGO30";
+const BONUS_SECONDS = 1800;
 const IP_HASH_SALT = process.env.IP_HASH_SALT || "claudio-lagosta-troque-esse-sal";
 const TRUST_PROXY = String(process.env.TRUST_PROXY ?? "1") !== "0";
 const DATA_FILE =
@@ -115,7 +117,7 @@ function recordFor(ip, create) {
   if (!rec && create) {
     const now = Date.now();
     rec = {
-      usedSeconds: 0,
+      usedSeconds: 0, bonusSeconds: 0, bonusUsed: false,
       unlocked: false,
       unlockMethod: null,
       createdAt: now,
@@ -130,13 +132,14 @@ function recordFor(ip, create) {
 function statusPayload(rec) {
   const used = rec ? Math.floor(rec.usedSeconds) : 0;
   const unlocked = !!(rec && rec.unlocked);
-  const remaining = unlocked ? null : Math.max(0, FREE_SECONDS - used);
+  const total = FREE_SECONDS + (rec&&rec.bonusSeconds||0);
+  const remaining = unlocked ? null : Math.max(0, total - used);
   return {
     ok: true,
-    freeSecondsTotal: FREE_SECONDS,
+    freeSecondsTotal: FREE_SECONDS + (rec&&rec.bonusSeconds||0), bonusUsed: !!(rec&&rec.bonusUsed),
     usedSeconds: used,
     remainingSeconds: remaining,
-    blocked: !unlocked && used >= FREE_SECONDS,
+    blocked: !unlocked && used >= FREE_SECONDS + (rec&&rec.bonusSeconds||0),
     unlocked,
     priceLabel: PRICE_LABEL,
     paymentUrl: PAYMENT_URL,
@@ -228,7 +231,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, {
         ok: true,
         service: "jogo-oficial-do-claudio-lagosta",
-        freeSecondsTotal: FREE_SECONDS,
+        freeSecondsTotal: FREE_SECONDS + (rec&&rec.bonusSeconds||0), bonusUsed: !!(rec&&rec.bonusUsed),
         adminCodeConfigured: !!ADMIN_CODE,
         uptimeSeconds: Math.floor(process.uptime()),
       });
@@ -242,11 +245,12 @@ const server = http.createServer(async (req, res) => {
       await readJsonBody(req).catch(() => ({}));
       const rec = recordFor(ip, true);
       const now = Date.now();
-      if (!rec.unlocked && rec.usedSeconds < FREE_SECONDS) {
+      const limit=FREE_SECONDS+(rec.bonusSeconds||0);
+      if (!rec.unlocked && rec.usedSeconds < limit) {
         if (rec.lastCreditAt) {
           const elapsed = (now - rec.lastCreditAt) / 1000;
           const credit = Math.min(Math.max(elapsed, 0), MAX_CREDIT_PER_HEARTBEAT);
-          rec.usedSeconds = Math.min(FREE_SECONDS, rec.usedSeconds + credit);
+          rec.usedSeconds = Math.min(limit, rec.usedSeconds + credit);
         }
         // Primeiro heartbeat só marca a linha de base (não credita retroativo).
         rec.lastCreditAt = now;
@@ -270,6 +274,12 @@ const server = http.createServer(async (req, res) => {
         });
       }
       const body = await readJsonBody(req).catch(() => ({}));
+      if (body && String(body.code||"").trim().toUpperCase() === BONUS_CODE) {
+        const rec = recordFor(ip, true);
+        if (rec.bonusUsed) return sendJson(res, 400, { ok:false, error:"Código bônus já usado neste aparelho/rede." });
+        rec.bonusUsed = true; rec.bonusSeconds = (rec.bonusSeconds||0) + BONUS_SECONDS; rec.lastCreditAt = 0; rec.updatedAt = Date.now(); saveSoon();
+        return sendJson(res, 200, statusPayload(rec));
+      }
       if (!codeMatches(body && body.code)) {
         noteUnlockFailure(ip);
         return sendJson(res, 401, { ok: false, error: "Código inválido." });
