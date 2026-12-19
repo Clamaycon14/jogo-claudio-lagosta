@@ -833,7 +833,7 @@
   <div id="lockLabel">CORPO NA MIRA — ATIRA!</div>
   <div id="humanWarn" role="status" aria-live="polite">
     <strong id="humanWarnTitle">APONTE A CÂMERA PRA PESSOA</strong>
-    <span id="humanWarnSub">Nenhum corpo humano detectado — o tiro não conta.</span>
+    <span id="humanWarnSub">Nenhum corpo humano detectado — o tiro marca o cenário; o acerto precisa da pessoa na mira.</span>
     <button type="button" id="humanRetryBtn">Tentar de novo</button>
   </div>
 
@@ -932,7 +932,7 @@
           <ol class="steps">
             <li><span class="n">1</span><span>Escolha a <strong>quantidade de jogadores (2 a 6)</strong>, toque em <strong>Criar sala</strong> e mande o <strong>link público do jogo + o código da sala (só 2 números)</strong> pra galera. Cada um abre o link, digita os <strong>2 números</strong> e toca em <strong>Entrar</strong>. O lobby mostra as <strong>vagas</strong> até encher.</span></li>
             <li><span class="n">2</span><span>No lobby, cada um liga <strong>só a câmera traseira</strong> e fica <strong>pronto</strong> — é o seu cenário ao vivo, e ela <strong>não é enviada</strong> pra ninguém. Depois <strong>vire o celular deitado</strong>. Quando a sala <strong>enche e todos estão prontos</strong>, a batalha começa sozinha; quem criou também pode <strong>forçar o início com no mínimo 2</strong>. Todo mundo começa junto, na contagem, com <strong>vida 10/10</strong>.</span></li>
-            <li><span class="n">3</span><span><strong>Aponte a câmera traseira pra pessoa de verdade</strong> na sua frente: o jogo <strong>reconhece o corpo humano por dentro, sem marcar nada na tela</strong> — sem esqueleto, sem contorno, sem bola, sem quadrado e <strong>sem nome nenhum</strong>; só a <strong>mira muda de cor discreta</strong> quando está sobre ela; no topo ficam só a <strong>vida e os acertos</strong>. A mira fica <strong>fixa no centro</strong>: vire e incline o celular até a mira ficar <strong>no corpo ou na cabeça dela</strong> e aperte <strong>FIRE</strong>. Se <strong>nenhum humano</strong> estiver na câmera, aparece o aviso pra apontar pra pessoa e o <strong>tiro não conta</strong>. Cada acerto tira <strong>1 de vida</strong> do adversário online; com <strong>10 acertos</strong> ele perde e você vence. No fim, <strong>revanche</strong> na mesma sala!</span></li>
+            <li><span class="n">3</span><span><strong>Aponte a câmera traseira pra pessoa de verdade</strong> na sua frente: o jogo <strong>reconhece o corpo humano por dentro, sem marcar nada na tela</strong> — sem esqueleto, sem contorno, sem bola, sem quadrado e <strong>sem nome nenhum</strong>; só a <strong>mira muda de cor discreta</strong> quando está sobre ela; no topo ficam só a <strong>vida e os acertos</strong>. A mira fica <strong>fixa no centro</strong>: vire e incline o celular até a mira ficar <strong>no corpo ou na cabeça dela</strong> e aperte <strong>FIRE</strong>. Se <strong>nenhum humano</strong> estiver na câmera, o tiro sai igual e <strong>deixa a marca fixa no cenário</strong> — só o <strong>acerto/ponto</strong> exige a pessoa sob a mira. Cada acerto tira <strong>1 de vida</strong> do adversário online; com <strong>10 acertos</strong> ele perde e você vence. No fim, <strong>revanche</strong> na mesma sala!</span></li>
           </ol>
           <div class="legend" aria-label="Regras da batalha">
             <div><span class="legend-icon life" aria-hidden="true">♥</span><span>Vida de cada jogador<br><b>10/10 no começo</b></span></div>
@@ -940,7 +940,7 @@
             <div><span class="legend-icon win" aria-hidden="true">★</span><span>10 acertos sofridos<br><b>eliminado — último vivo vence</b></span></div>
             <div><span class="legend-icon rematch" aria-hidden="true">⟳</span><span>Revanche<br><b>mesma sala, vida cheia</b></span></div>
           </div>
-          <p class="privacy">Só a <strong>câmera traseira</strong> liga: ela é o seu cenário ao vivo em tela cheia e <strong>não é enviada</strong> pra ninguém — o <strong>reconhecimento do corpo</strong> roda no seu próprio celular e nenhum vídeo é transmitido. O que viaja entre os celulares é só o <strong>jogo</strong> (nome, vida e acertos). Como a câmera não sabe quem é quem, cada acerto válido tira 1 de vida do <strong>alvo da vez</strong> no rodízio entre os adversários vivos — o nome dele fica no topo da tela. Sem câmera ligada apontando pra pessoa, <strong>nenhum tiro conta</strong>.</p>
+          <p class="privacy">Só a <strong>câmera traseira</strong> liga: ela é o seu cenário ao vivo em tela cheia e <strong>não é enviada</strong> pra ninguém — o <strong>reconhecimento do corpo</strong> roda no seu próprio celular e nenhum vídeo é transmitido. O que viaja entre os celulares é só o <strong>jogo</strong> (nome, vida e acertos). Como a câmera não sabe quem é quem, cada acerto válido tira 1 de vida do <strong>alvo da vez</strong> no rodízio entre os adversários vivos — o nome dele fica no topo da tela. Sem a pessoa na mira, o tiro sai igual e <strong>deixa marca fixa no cenário</strong> — só o <strong>acerto</strong> exige o humano detectado sob a mira.</p>
         </div>
 
         <div class="panel setup-panel">
@@ -1057,7 +1057,7 @@
         <div class="roster" id="lobbyPlayers" aria-label="Jogadores na sala"></div>
         <div class="rear-info">
           <strong>Só câmera traseira</strong>
-          <p>Toque no botão verde pra ligar <strong>só a traseira</strong> e ficar pronto. Nenhum vídeo é enviado: na batalha, <strong>aponte a câmera pra pessoa de verdade</strong> — o jogo <strong>reconhece o corpo humano por dentro, sem marcar nada na tela</strong> — sem esqueleto, sem contorno e sem nome sobre ela; só a mira muda de cor discreta. Cada acerto tira 1 de vida do <strong>alvo da vez</strong> (nome no topo, em rodízio entre os vivos): <strong>10 acertos sofridos eliminam</strong> e o <strong>último vivo vence</strong>. Sem humano na câmera, o tiro não conta.</p>
+          <p>Toque no botão verde pra ligar <strong>só a traseira</strong> e ficar pronto. Nenhum vídeo é enviado: na batalha, <strong>aponte a câmera pra pessoa de verdade</strong> — o jogo <strong>reconhece o corpo humano por dentro, sem marcar nada na tela</strong> — sem esqueleto, sem contorno e sem nome sobre ela; só a mira muda de cor discreta. Cada acerto tira 1 de vida do <strong>alvo da vez</strong> (nome no topo, em rodízio entre os vivos): <strong>10 acertos sofridos eliminam</strong> e o <strong>último vivo vence</strong>. Sem humano na câmera, o tiro sai igual e deixa marca fixa no cenário; só o acerto exige a pessoa sob a mira.</p>
         </div>
         <div class="lobby-btns">
           <button type="button" class="start-btn" id="lobbyCamBtn">LIGAR CÂMERA TRASEIRA E FICAR PRONTO</button>
@@ -2404,8 +2404,9 @@
      INVISÍVEL: nada é desenhado sobre ela (sem esqueleto, contorno,
      cantos ou pontos) — só a mira muda de cor discreta sobre o humano.
      Mira fixa no centro sobre o corpo ou a cabeça =
-     acerto no adversário online (vida 10). Sem humano detectado, o aviso
-     pede pra apontar pra pessoa e o tiro NÃO conta (nem gasta munição).
+     acerto no adversário online (vida 10). Sem humano detectado, o tiro
+     sai igual (munição, flash, cápsula) e deixa marca fixa no cenário —
+     só o ponto/acerto no adversário exige o humano sob a mira.
      Carrega de CDN com reserva: se um servidor falhar, tenta o outro. */
   var POSE_SOURCES = [
     { js: "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js",
@@ -2416,7 +2417,6 @@
   var poseObj = null, poseReady = false, poseLoading = false, poseFailed = false;
   var poseBusy = false, poseLoopOn = false, poseFailCount = 0;
   var human = null; /* pessoa detectada: {pts, seenAt, bbox, shoulderW, head} */
-  var humanWarnKey = "", lastNoHumanWarnAt = 0;
   var poseInput = document.createElement("canvas");
   var poseInputCtx = poseInput.getContext("2d");
 
@@ -2492,53 +2492,11 @@
   function humanDetected() {
     return !!(human && performance.now() - human.seenAt < 650);
   }
-  function humanStatus() {
-    if (!cameraOn) return "nocam";
-    if (poseFailed) return "failed";
-    if (!poseReady) return "loading";
-    return humanDetected() ? "seen" : "none";
-  }
-  function updateHumanWarn(force) {
-    /* sem banner na tela: sem humano, só a mira fica branca;
-       sobre o corpo, ela fica vermelha (discreta). */
+  function updateHumanWarn() {
+    /* Tela limpa, sem banner: sem humano, só a mira fica branca; sobre o
+       corpo, ela fica vermelha (discreta). O FIRE atira sempre — sem
+       humano é tiro no cenário com marca; só o acerto exige a pessoa. */
     $("humanWarn").classList.remove("show", "failed");
-    return;
-    var box = $("humanWarn");
-    var show = duel && (state === "playing" || state === "countdown");
-    var status = show ? humanStatus() : "off";
-    var key = status + "|" + state;
-    if (!force && key === humanWarnKey) return;
-    humanWarnKey = key;
-    if (!show || status === "seen") { box.classList.remove("show", "failed"); return; }
-    var title = $("humanWarnTitle"), sub = $("humanWarnSub");
-    if (status === "nocam") {
-      title.textContent = "LIGUE A CÂMERA TRASEIRA";
-      sub.textContent = "Aponte pra pessoa de verdade — sem câmera, o tiro não conta.";
-    } else if (status === "loading") {
-      title.textContent = "RECONHECENDO O CORPO…";
-      sub.textContent = "Carregando o reconhecimento humano. Aponte a câmera pra pessoa.";
-    } else if (status === "failed") {
-      title.textContent = "RECONHECIMENTO INDISPONÍVEL";
-      sub.textContent = "Confira a internet do celular e tente de novo — sem reconhecer o corpo, o tiro não conta.";
-    } else {
-      title.textContent = "APONTE A CÂMERA PRA PESSOA";
-      sub.textContent = "Nenhum corpo humano detectado — o tiro não conta.";
-    }
-    box.classList.toggle("failed", status === "failed");
-    box.classList.add("show");
-  }
-  function warnNoHumanShot() {
-    var now = performance.now();
-    updateHumanWarn(true);
-    if (now - lastNoHumanWarnAt < 900) return;
-    lastNoHumanWarnAt = now;
-    sfx.miss(); vibrate(24);
-    var status = humanStatus();
-    addFloater(W / 2, H / 2 - 78,
-      status === "nocam" ? "LIGUE A CÂMERA TRASEIRA!" :
-      status === "loading" ? "RECONHECENDO O CORPO…" :
-      status === "failed" ? "RECONHECIMENTO INDISPONÍVEL" :
-      "APONTE PRA PESSOA!", "#ffc857", false);
   }
 
   /* Resultado do MediaPipe: 33 pontos do corpo (normalizados no quadro
@@ -2819,24 +2777,28 @@
     ctx.restore();
   }
   function duelShoot() {
-    if (duelOver || !opponent || iAmOut) return;
+    if (iAmOut) return;
     var nowMs = performance.now();
     if (!botMode && nowMs - lastDuelShotSentAt > 180) {
       lastDuelShotSentAt = nowMs;
       netSend({ t: "duelShot", name: playerName() }); /* veem o clarão do seu tiro */
     }
-    var hitPart = humanHitPart();
+    /* Só o acerto/ponto exige humano detectado sob a mira (humanHitPart).
+       Sem humano — ou mirando fora do corpo — o tiro sai igual e a marca
+       fica fixa no cenário onde acertou, acumulando ao girar o celular. */
+    var hitPart = duelOver ? null : humanHitPart();
     if (!hitPart) {
       combo = 0;
-      addBulletHole(); /* errou a pessoa: o furo fica na parede atrás dela */
+      addBulletHole(); /* tiro no cenário: furo pregado na parede */
       return;
     }
     if (nowMs - lastDuelHitAt < 320) { /* rajada não derrete a vida */
+      addBulletHole(); /* desviou: a marca fica na parede atrás dele */
       addFloater(W / 2, H / 2 - 72, botMode ? "ELE DESVIOU!" : "SEGURA A MIRA NELE!", "#ffc857", false);
       return;
     }
     var target = botMode ? null : currentTarget();
-    if (!botMode && !target) { checkBattleEnd(); return; }
+    if (!botMode && !target) { addBulletHole(); checkBattleEnd(); return; }
     lastDuelHitAt = nowMs;
     hits++; combo++; maxCombo = Math.max(maxCombo, combo);
     myHitsOnOpp++;
@@ -3139,7 +3101,9 @@
     ensureAudio();
     if (reloading) return;
     if (duel && iAmOut) { showToast("Você foi eliminado — assistindo até sobrar um vivo.", false, 1800); return; }
-    if (duel && !humanDetected()) { warnNoHumanShot(); return; }
+    /* FIRE SEMPRE atira (igual ao vídeo): gasta munição, flash, cápsula e
+       marca fixa no cenário. Só o PONTO/acerto no adversário exige humano
+       detectado sob a mira — sem humano, é tiro no cenário com marca. */
     var nowMs = performance.now();
     if (nowMs - lastShotAt < weapon().rate) return;
     lastShotAt = nowMs;
@@ -3355,7 +3319,7 @@
     $("countText").textContent = cameraOn
       ? "Batalha com " + matchPlayerCount + (matchPlayerCount === 1 ? " jogador (bot de teste)" : " jogadores") +
         "! Vida 10 pra cada um — aponte a câmera pra pessoa, acerte no corpo dela e derrube um por um. Último vivo vence. Vire o celular deitado…"
-      : "Sem câmera traseira você não enxerga a pessoa e nenhum tiro conta. Ligue a câmera no lobby!";
+      : "Sem câmera traseira você não enxerga a pessoa: o tiro marca o cenário, mas o acerto precisa dela na mira. Ligue a câmera no lobby!";
     if (countTimer) clearInterval(countTimer);
     function tickCount() {
       var left = matchStartAt - Date.now();
@@ -4611,7 +4575,7 @@
     if (cameraOn) stopCamera();
     ensureAudio();
     setReady(true);
-    showToast("Pronto sem câmera — sem ver a pessoa, seu tiro não conta.", false, 3000);
+    showToast("Pronto sem câmera — o tiro sai e marca o cenário; o acerto precisa da pessoa na mira.", false, 3000);
   });
   $("copyCodeBtn").addEventListener("click", function () {
     var btn = this;
